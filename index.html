@@ -91,6 +91,12 @@ input,select,button{max-width:100%}.row>*{min-width:0}.orow>*{overflow-wrap:anyw
 <label>Shuru ka mahina</label><input id="s" type="month">
 <div style="margin-top:10px"><button id="save">Save</button></div>
 </details>
+<div class="card" id="sbcard"><b>☁️ Online save (Supabase)</b>
+<p class="note">Isse har phone par ek jaisa data nazar aata hai. Pehle login karen, phir har tabdeeli khud online save hoti hai. Data phone me bhi save rehta hai.</p>
+<label>Project URL</label><input id="sbu" placeholder="https://xxxx.supabase.co" autocapitalize="off">
+<label>Anon public key</label><input id="sbk" autocapitalize="off">
+<label>Email</label><input id="sbe" type="email" autocapitalize="off"><label>Password</label><input id="sbp" type="password">
+<div class="row" style="margin-top:8px"><button id="sbl">Login</button><button id="sbsy" class="sec">Abhi sync</button><button id="sbo" class="sec">Logout</button></div></div>
 <div class="card"><b>💾 Data backup</b><p class="note">Sab se pakka: "File save" se aap ka sara data samet nayi file ban kar Downloads me save hoti hai. Usay kholen to data usi me hota hai, WhatsApp ya browser ka masla nahi.</p><button id="fs" onclick="saveFile()" style="width:100%;margin-bottom:8px">📁 File save karen (data ke sath)</button><div class="row" style="margin-top:8px"><button class="sec" id="bk">Backup download</button><button class="sec" id="rs2">Backup restore</button></div><input type="file" id="rf" accept=".json,application/json" style="display:none"><p class="note">Hafte me ek baar backup zaroor download kar len.</p></div>
 </section>
 <p class="note">Data sirf is phone ke browser me save hota hai. Naam slip me kabhi nahi jata, sirf code jata hai.</p>
@@ -331,7 +337,7 @@ function storageCheck(){var bad=false;try{localStorage.setItem("_t","1");bad=loc
  if(location.protocol==="content:"||bad)h+='<div class="banner">⚠️ <b>Is tarah data save nahi rahe ga.</b> Ye file WhatsApp (ya kisi app) se seedha khuli hai. File ko phone ke <b>Downloads</b> me save karen, phir Chrome menu → Downloads ya Files app se kholen, aur hamesha wahin se kholen.<br><br><button onclick="saveFile()">📁 File save karen (data ke sath)</button></div>';
  var d=S.savedAt?new Date(S.savedAt):null;
  h+='<div class="note" style="margin-bottom:8px">'+(d?'💾 Aakhri save: '+d.toLocaleDateString("en-GB")+' '+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):'💾 Abhi tak koi data save nahi')+'</div>';
- if(S.fileSavedAt)h+='<div class="note" style="margin-bottom:8px">📁 File me aakhri save: '+new Date(S.fileSavedAt).toLocaleString("en-GB")+'</div>';
+ h+='<div class="note" style="margin-bottom:8px">'+sbLine()+'</div>';if(S.fileSavedAt)h+='<div class="note" style="margin-bottom:8px">📁 File me aakhri save: '+new Date(S.fileSavedAt).toLocaleString("en-GB")+'</div>';
  $("warn").innerHTML=h}
 function renderPending(){var rows=[];
  S.members.forEach(function(m){var n=m.shares||1,pend=[],key=999;m.pay=m.pay||[];
@@ -438,6 +444,45 @@ function renderColl(){var i=dmIdx(),ld="",lp="",nd=0,np=0,td=0,tp=0;
   else{np++;tp+=due;lp+='<div class="orow"><span>⏳ '+esc(dn(m))+((m.shares||1)>1?' ('+m.shares+' hissay)':'')+'</span><b>Rs '+fmt(due)+'</b></div>'}});
  $("dcl").innerHTML='<div class="note">'+mName(i)+' ki committee</div><b>✅ Jama kara di ('+nd+' log • Rs '+fmt(td)+')</b>'+(ld||'<p class="note">Abhi kisi ne jama nahi ki.</p>')+
   '<div style="margin-top:12px"><b>⏳ Abhi jama nahi ki ('+np+' log • Rs '+fmt(tp)+')</b></div>'+(lp||'<p class="note">Sab ne jama kara di ✅</p>')}
+var SB_URL="",SB_KEY="";
+var sbc={},sbs=null,sbStat="",sbBusy=false,sbT=null,sbKnown=null,sbDirty=false;
+try{sbc=JSON.parse(localStorage.getItem("committee-sb")||"{}")}catch(e){}
+try{sbs=JSON.parse(localStorage.getItem("committee-sbs")||"null")}catch(e){}
+try{var _m=JSON.parse(localStorage.getItem("committee-sbm")||"{}");sbKnown=_m.known||null;sbDirty=!!_m.dirty}catch(e){}
+function sbCfg(){return {u:(sbc.u||SB_URL).replace(/\/+$/,""),k:sbc.k||SB_KEY}}
+function sbMeta(){try{localStorage.setItem("committee-sbm",JSON.stringify({known:sbKnown,dirty:sbDirty}))}catch(e){}}
+function sbLine(){if(!sbCfg().u)return "☁️ Online save band hai (Setting me Supabase lagayen)";if(!sbs)return "☁️ Online save: login nahi hua (Setting me login karen)";return sbStat||(sbDirty?"⏳ Online save baqi hai":"☁️ Online save theek hai")}
+function sbSet(t){sbStat=t;try{storageCheck()}catch(e){}}
+function hhmm(){return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function sbStore(j){sbs={at:j.access_token,rt:j.refresh_token,uid:j.user.id};try{localStorage.setItem("committee-sbs",JSON.stringify(sbs))}catch(e){}}
+function sbAuth(grant,body){var c=sbCfg();return fetch(c.u+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:c.k,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||"Login nahi hua");sbStore(j)})})}
+function sbReq(path,o,retry){var c=sbCfg();o=o||{};var h=Object.assign({apikey:c.k,"Content-Type":"application/json",Authorization:"Bearer "+(sbs?sbs.at:c.k)},o.headers||{});
+ return fetch(c.u+path,{method:o.method||"GET",headers:h,body:o.body}).then(function(r){
+  if(r.status===401&&sbs&&!retry)return sbAuth("refresh_token",{refresh_token:sbs.rt}).then(function(){return sbReq(path,o,true)});return r})}
+function sbApply(row){ALL=row.data;S=ALL.items[ALL.cur];sbKnown=row.updated_at;sbDirty=false;sbMeta();dmSel=null;qMo=null;qMe=null;codeDirty=false;
+ try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}render();sbSet("☁️ Server se naya data aaya ("+hhmm()+")")}
+function sbPush(exp){var now=new Date().toISOString(),pre={Prefer:"return=representation"};
+ var rq=exp?sbReq("/rest/v1/committee?user_id=eq."+sbs.uid+"&updated_at=eq."+encodeURIComponent(exp),{method:"PATCH",body:JSON.stringify({data:ALL,updated_at:now}),headers:pre}):
+  sbReq("/rest/v1/committee",{method:"POST",body:JSON.stringify({user_id:sbs.uid,data:ALL,updated_at:now}),headers:pre});
+ return rq.then(function(r){return r.json().then(function(j){if(!r.ok||!j.length)throw new Error("Doosre phone ne data badla hai. Dobara Sync dabayen.");sbKnown=j[0].updated_at;sbDirty=false;sbMeta();sbSet("✅ Online save ho gaya ("+hhmm()+")")})})}
+function sbSync(){if(!sbs||!sbCfg().u||sbBusy)return;sbBusy=true;sbSet("☁️ Sync ho raha hai...");
+ sbReq("/rest/v1/committee?user_id=eq."+sbs.uid+"&select=data,updated_at").then(function(r){return r.json().then(function(rows){if(!r.ok)throw new Error(rows.message||"Server error");return rows})}).then(function(rows){
+  var row=rows[0];
+  if(!row)return sbPush(null);
+  if(row.updated_at===sbKnown){if(sbDirty)return sbPush(row.updated_at);sbSet("☁️ Online save theek hai ("+hhmm()+")");return}
+  if(!sbDirty){sbApply(row);return}
+  if(confirm("Is phone aur server ka data alag hai.\n\nOK = Server ka data lo (is phone ki naye tabdeeliyan jayen gi)\nCancel = Is phone ka data server par bhej do (server ka data jaye ga)"))sbApply(row);else return sbPush(row.updated_at)
+ }).catch(function(e){sbSet("⚠️ "+(e.message==="Failed to fetch"?"Internet nahi, data phone me save hai":e.message))}).then(function(){sbBusy=false})}
+function sbSchedule(){if(!sbs)return;clearTimeout(sbT);sbT=setTimeout(sbSync,1500)}
+var _sv=save;save=function(){_sv();sbDirty=true;sbMeta();sbSchedule()};
+$("sbu").value=sbCfg().u;$("sbk").value=sbCfg().k;
+$("sbl").onclick=function(){sbc={u:$("sbu").value.trim(),k:$("sbk").value.trim()};if(!sbc.u||!sbc.k){alert("URL aur anon key likhen.");return}
+ try{localStorage.setItem("committee-sb",JSON.stringify(sbc))}catch(e){}
+ sbSet("Login ho raha hai...");sbAuth("password",{email:$("sbe").value.trim(),password:$("sbp").value}).then(function(){$("sbp").value="";sbSync()}).catch(function(e){sbSet("⚠️ "+e.message);alert(e.message)})};
+$("sbsy").onclick=function(){if(!sbs){alert("Pehle login karen.");return}sbSync()};
+$("sbo").onclick=function(){sbs=null;try{localStorage.removeItem("committee-sbs")}catch(e){}sbSet("");storageCheck()};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sbSync()});
+if(sbs&&sbCfg().u)sbSync();
 function showTab(t){var ss=document.querySelectorAll("section[data-tab]");for(var i=0;i<ss.length;i++)ss[i].hidden=ss[i].dataset.tab!==t;
  var bs=document.querySelectorAll("#nav button");for(var j=0;j<bs.length;j++)bs[j].className=bs[j].dataset.t===t?"on":"";window.scrollTo(0,0)}
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.t)});
