@@ -40,6 +40,12 @@ summary{font-weight:600;cursor:pointer}
 .banner{background:#fff4e5;color:#7a4a00;border:1px solid #f5c26b;border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}.mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 @media(max-width:700px){#ct{min-width:0}#ct thead{display:none}#ct tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--bd)}#ct td{padding:0;display:block}#ct td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu);margin-bottom:2px}#ct td:nth-child(2),#ct td:nth-child(3),#ct td:nth-child(5){grid-column:1/-1}}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}#nav button{flex:1;background:transparent;color:var(--mu);border-radius:10px;padding:6px 2px;font-size:20px;line-height:1.2}#nav button small{display:block;font-size:11px;font-weight:600}#nav button.on{color:var(--ac);background:var(--ac2)}main{padding-bottom:96px}section[hidden]{display:none}
+#qe select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}#qe button:disabled{opacity:.5}
+.mrow{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--bg)}.mrow label{margin:8px 0 3px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrow input{background:var(--card)}
+html,body{max-width:100%;overflow-x:hidden}main{overflow-x:hidden}*{min-width:0}
+input,select,button{max-width:100%}.row>*{min-width:0}.orow>*{overflow-wrap:anywhere}
+.stats b{font-size:15px;overflow-wrap:anywhere}.stats span{font-size:11px}
+#nav{gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}#nav button{font-size:16px;padding:4px 0;line-height:1.1;border-radius:8px}#nav button small{font-size:10px;margin-top:1px}main{padding-bottom:70px}
 .step{display:inline-flex;align-items:center;gap:8px}.step button{padding:2px 12px;font-size:18px}.rs{color:var(--mu);font-size:14px;margin-top:4px}
 </style>
 </head>
@@ -48,10 +54,17 @@ summary{font-weight:600;cursor:pointer}
 <h1 id="ttl">Committee Hisab</h1>
 <div class="sub" id="sub"></div>
 
+<div class="card row" style="align-items:center;padding:8px"><select id="csel" style="flex:3;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;font-weight:600"></select><button id="cnew" style="flex:0 0 auto;padding:10px">➕ Nayi</button><button id="cdel" class="sec" style="flex:0 0 auto;padding:10px">🗑️</button></div>
 <div id="warn"></div>
 <div class="card" id="dash"></div><div id="stats" hidden></div>
 
-<section data-tab="log"><details class="card" open>
+<section data-tab="log">
+<div class="card" id="qe"><b>⚡ Jaldi entry</b>
+<div class="row" style="margin:8px 0"><button id="qm1">📥 Jama aayi</button><button id="qm2" class="sec">📤 Ada ki</button></div>
+<label>Mahina</label><select id="qmo"></select>
+<label>Kis ka code</label><select id="qme"></select>
+<div id="qinfo" class="note" style="margin-top:8px"></div>
+<button id="qgo" style="width:100%;margin-top:8px"></button></div><details class="card" open>
 <summary>➕ Naya banda (code ke sath)</summary>
 <div class="row"><div><label>Code (khali chhoden to khud bane ga)</label><input id="c" placeholder="e.g. 001"></div>
 <div><label>WhatsApp number</label><input id="p" inputmode="tel" placeholder="03xx xxxxxxx"></div></div>
@@ -59,11 +72,12 @@ summary{font-weight:600;cursor:pointer}
 <label>Banda ka naam (sirf aap ko nazar aaye ga, slip me nahi jaye ga)</label><input id="l" placeholder="naam (optional)">
 <div style="margin-top:10px"><button id="add">Add karen</button></div>
 </details>
+<details class="card" open><summary>📥 Is mahine kis ne jama kari, kis ne nahi</summary><div id="dcl"></div></details>
 <details class="card" open><summary>📅 Is mahine kis ko committee ada karni hai</summary><div id="dll"></div></details>
 <div id="list"></div></section>
 <section data-tab="table"><details class="card" open><summary>📋 Sab ka record (table)</summary>
-<p class="note">Ye table sirf aap ke liye hai. Slip me code aur naam jata hai, number aur WhatsApp number nahi. Committee number: kis mahine ka number (1 se shuru). Do hissay hon to comma se likhen, maslan 3, 5.</p>
-<div style="overflow-x:auto"><table id="ct"><thead><tr><th>Code</th><th>Naam</th><th>WhatsApp</th><th>Hissay</th><th>Committee number</th></tr></thead><tbody id="codel"></tbody></table></div>
+<p class="note">Ye table sirf aap ke liye hai. Slip me code aur naam jata hai, number aur WhatsApp number nahi. Committee kis mahine me nikle gi, wo dropdown se chunen (jaise December ya January). Do hissay hon to do mahine chunen.</p>
+<div id="codel"></div>
 <div class="row" style="margin-top:10px;align-items:center"><button id="svt">💾 Save karen</button><span id="svs" class="note"></span></div></details></section>
 <section data-tab="turn"><details class="card" open><summary>🔁 Nikalne ki tarteeb (adla badli)</summary><p class="note">Pehle ek mahine par tap karen, phir doosre par. Dono ki committee aapas me badal jaye gi (khali mahine par bhi le ja sakte hain).</p><div id="ordl"></div></details>
 <details class="card" open><summary>⏳ Jin ko abhi committee nahi mili</summary><div id="pend"></div></details></section>
@@ -92,7 +106,8 @@ var S={title:"Meri Committee",amount:5000,months:12,start:new Date().toISOString
 try{var r=localStorage.getItem(KEY);if(r){S=JSON.parse(r)}}catch(e){}
 var seed=null;try{var se=document.getElementById("seed").textContent.trim();if(se)seed=JSON.parse(se)}catch(e){}
 if(seed&&(seed.savedAt||0)>(S.savedAt||0))S=seed;
-function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{storageCheck()}catch(e){}}
+var ALL=S.items?S:{cur:"c1",items:{c1:S},savedAt:S.savedAt};S=ALL.items[ALL.cur];
+function save(){ALL.items[ALL.cur]=S;ALL.savedAt=Date.now();S.savedAt=ALL.savedAt;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}try{storageCheck()}catch(e){}}
 var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function mName(i){var p=S.start.split("-"),d=new Date(+p[0],+p[1]-1+i,1);return MN[d.getMonth()]+" "+d.getFullYear()}
 function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
@@ -122,7 +137,7 @@ function render(){
   S.members.forEach(function(m,k){
     var pc=paidCount(m),rem=S.months-pc,chips="";
     for(var i=0;i<S.months;i++){var on=m.paid&&m.paid[i];
-      chips+='<button class="chip'+(on?' on':'')+'" data-k="'+k+'" data-i="'+i+'">'+(on?'✓ ':'')+mName(i)+'</button>'}
+      chips+='<button class="chip'+(on?' on':'')+'" data-k="'+k+'" data-i="'+i+'">'+(on?'✓ ':'')+mName(i)+(on?' 🔒':'')+'</button>'}
     h+='<div class="card"><div class="top"><div><div class="code">'+esc(m.code)+'</div>'+(m.label?'<div class="lbl">🔒 '+esc(m.label)+'</div>':'')+'</div>'+
     '<div><button class="sec" data-ed="'+k+'">✏️ Edit</button><button class="del" data-del="'+k+'">Hatao</button></div></div>'+
     '<div class="bar"><i style="width:'+(S.months?pc/S.months*100:0)+'%"></i></div>'+
@@ -132,9 +147,9 @@ function render(){
   $("list").innerHTML=h||'<p class="note">Abhi koi banda add nahi kiya.</p>'}
 $("list").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
-  if(b.dataset.i!==undefined){var m=S.members[b.dataset.k];m.paid=m.paid||{};m.amts=m.amts||{};var ix=+b.dataset.i;m.paid[ix]=!m.paid[ix];if(m.paid[ix]){m.last=ix;m.amts[ix]=dueOf(m)}save();render()}
+  if(b.dataset.i!==undefined){var m=S.members[b.dataset.k];m.paid=m.paid||{};m.amts=m.amts||{};var ix=+b.dataset.i;if(m.paid[ix]&&!confirm("Ye mahina jama ho chuka hai. Wapis 'jama nahi' karna hai?"))return;m.paid[ix]=!m.paid[ix];if(m.paid[ix]){m.last=ix;m.amts[ix]=dueOf(m)}save();render()}
   else if(b.dataset.ed!==undefined){editMember(+b.dataset.ed)}
-  else if(b.dataset.pd!==undefined){var mp=S.members[b.dataset.pd],pp=mp.pay[+b.dataset.s];pp.done=!pp.done;pp.amt=payAmt();pp.date=new Date().toISOString();save();render()}
+  else if(b.dataset.pd!==undefined){var mp=S.members[b.dataset.pd],pp=mp.pay[+b.dataset.s];if(pp.done){if(!confirm("Ye committee 'ada kar di' thi. Wapis 'ada nahi hui' karna hai?"))return;pp.done=false}else{if(pp.mi>curIdx()){alert("Ye mahina abhi aaya nahi, is liye ada nahi ho sakti.");return}pp.done=true;pp.amt=payAmt();pp.date=new Date().toISOString()}save();render()}
   else if(b.dataset.pr!==undefined){openPayoutGroup(+b.dataset.pr,S.members[b.dataset.pr].pay[+b.dataset.s].mi)}
   else if(b.dataset.sh!==undefined){var m3=S.members[b.dataset.sh];m3.shares=Math.max(1,(m3.shares||1)+(+b.dataset.d));save();render()}
   else if(b.dataset.slip!==undefined){openSlip(S.members[b.dataset.slip])}
@@ -158,9 +173,9 @@ function slipData(m){
  return {m:m,pc:pc,rem:S.months-pc,nxt:nxt,shares:m.shares||1,due:dueOf(m),total:paidTotal(m),got:li>=0?(m.amts&&m.amts[li]!=null?m.amts[li]:dueOf(m)):0,lastName:li>=0?mName(li):"",lastMonth:mName(S.months-1),done:pc===S.months}}
 var curD=null,curBlob=null;
 function openSlip(m){curD=slipData(m);curBlob=null;$("hint").style.display="none";var c=drawSlip(curD);$("img").src=c.toDataURL("image/png");c.toBlob(function(b){curBlob=b});$("mod").style.display="block"}
-$("bk").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="committee-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()};
+$("bk").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ALL)],{type:"application/json"}));a.download="committee-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()};
 $("rs2").onclick=function(){$("rf").click()};
-$("rf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.members)throw 0;if(!confirm("Maujooda data replace ho jaye ga. Theek hai?"))return;S=d;save();render()}catch(e){alert("Ye sahi backup file nahi hai")}};r.readAsText(f);this.value=""};
+$("rf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.members&&!d.items)throw 0;if(!confirm("Maujooda data replace ho jaye ga. Theek hai?"))return;if(d.items){ALL=d;S=ALL.items[ALL.cur]}else{S=d;ALL.items[ALL.cur]=d}codeDirty=false;save();render()}catch(e){alert("Ye sahi backup file nahi hai")}};r.readAsText(f);this.value=""};
 $("dlb").onclick=function(){var a=document.createElement("a");a.href=$("img").src;a.download="slip-"+curD.m.code+".png";document.body.appendChild(a);a.click();a.remove()};
 $("ssb").onclick=function(){$("ssi").src=$("img").src;$("ssv").style.display="flex"};
 $("ssv").onclick=function(){$("ssv").style.display="none"};
@@ -181,7 +196,7 @@ function payHtml(m,k){
  for(var s=0;s<n;s++){var p=m.pay[s],o='<option value="">— tay nahi —</option>';
   for(var i=0;i<S.months;i++)o+='<option value="'+i+'"'+(p.mi===i?' selected':'')+'>'+mName(i)+takenTxt(i,k,s)+'</option>';
   h+='<div class="prow"><span>#'+(s+1)+'</span><select data-ps="'+k+'" data-s="'+s+'">'+o+'</select>';
-  if(p.mi!=null){h+='<button class="'+(p.done?'':'sec')+'" data-pd="'+k+'" data-s="'+s+'">'+(p.done?'✓ Ada kar di gai':'Ada karen')+'</button>';
+  if(p.mi!=null){var fu=!p.done&&p.mi>curIdx();h+='<button class="'+(p.done?'':'sec')+'" data-pd="'+k+'" data-s="'+s+'"'+(fu?' disabled':'')+'>'+(p.done?'✓ Ada kar di gai 🔒':(fu?'🔒 Abhi nahi':'Ada karen'))+'</button>';
    if(p.done)h+='<button class="sec" data-pr="'+k+'" data-s="'+s+'">🧾</button>'}
   h+='</div>'}
  return h+'<div class="rs">Ek committee ka payout: Rs '+fmt(payAmt())+'</div></div>'}
@@ -279,16 +294,17 @@ function editMember(k){var m=S.members[k];
  var l=prompt("Yaad dasht (sirf aap ke liye):",m.label||"");if(l===null)return;
  m.code=c.trim()||m.code;m.phone=p;m.label=l.trim();save();render()}
 var _r=render;
+Object.defineProperty($("codel"),"rows",{get:function(){return this.children}});
 var codeDirty=false;
 function setStatus(t,c){var e=$("svs");e.textContent=t;e.style.color=c||""}
 function numsOf(m){var n=m.shares||1,a=[];(m.pay||[]).slice(0,n).forEach(function(p){if(p&&p.mi!=null)a.push(p.mi+1)});return a.join(", ")}
 function renderCodes(){
  if(codeDirty&&$("codel").rows.length===S.members.length)return;
  if(codeDirty)setStatus("");codeDirty=false;
- var h="";S.members.forEach(function(m,k){h+='<tr><td data-l="Code"><input data-f="code"></td><td data-l="Naam"><input data-f="label"></td><td data-l="WhatsApp"><input data-f="phone" inputmode="tel"></td><td data-l="Hissay"><input data-f="shares" type="number" min="1" inputmode="numeric" style="width:64px"></td><td data-l="Committee number (jaise 3, 5)"><input data-f="nums" placeholder="e.g. 3, 5"></td></tr>'});
- $("codel").innerHTML=h||'<tr><td colspan="5" class="note">Abhi koi banda nahi.</td></tr>';
+ var h="";S.members.forEach(function(m,k){h+='<div class="mrow"><div class="g2"><div><label>Code</label><input data-f="code"></div><div><label>Naam</label><input data-f="label"></div></div><div class="g2"><div><label>WhatsApp</label><input data-f="phone" inputmode="tel"></div><div><label>Hissay</label><input data-f="shares" type="number" min="1" inputmode="numeric"></div></div><label>Committee kis mahine ki</label><div data-f="nums"></div></div>'});
+ $("codel").innerHTML=h||'<p class="note">Abhi koi banda nahi.</p>';
  var rows=$("codel").rows;
- for(var i=0;i<S.members.length;i++){var m=S.members[i],q=rows[i].querySelectorAll("input");q[0].value=m.code;q[1].value=m.label||"";q[2].value=m.phone||"";q[3].value=m.shares||1;q[4].value=numsOf(m)}}
+ for(var i=0;i<S.members.length;i++){var m=S.members[i],q=rows[i].querySelectorAll("input");q[0].value=m.code;q[1].value=m.label||"";q[2].value=m.phone||"";q[3].value=m.shares||1;fillSel(rows[i],m)}}
 $("codel").addEventListener("input",function(){codeDirty=true;setStatus("⚠️ Abhi save nahi hua","#d97706")});
 $("svt").onclick=function(){
  if(!S.members.length)return;
@@ -296,8 +312,8 @@ $("svt").onclick=function(){
  for(var i=0;i<S.members.length;i++){var q=rows[i].querySelectorAll("input"),code=q[0].value.trim();
   if(!code){alert("Row "+(i+1)+": code khali hai.");return}
   if(seen[code]){alert("Code "+code+" do dafa hai. Har code alag hona chahiye.");return}seen[code]=1;
-  var sh=Math.max(1,parseInt(q[3].value,10)||1),ns=q[4].value.split(/[,\s]+/).filter(Boolean).map(Number);
-  for(var j=0;j<ns.length;j++)if(!(ns[j]>=1&&ns[j]<=S.months&&ns[j]%1===0)){alert("Code "+code+": committee number 1 se "+S.months+" ke darmiyan hona chahiye.");return}
+  var sh=Math.max(1,parseInt(q[3].value,10)||1),ns=[].map.call(rows[i].querySelectorAll('[data-f="nums"] select'),function(x){return x.value===""?null:+x.value});
+  for(var j=0;j<ns.length;j++)if(ns[j]!==null&&!(ns[j]>=1&&ns[j]<=S.months&&ns[j]%1===0)){alert("Code "+code+": committee number 1 se "+S.months+" ke darmiyan hona chahiye.");return}
   upd.push({code:code,label:q[1].value.trim(),phone:q[2].value.trim(),shares:Math.max(sh,ns.length),ns:ns})}
  upd.forEach(function(u,i){var m=S.members[i];m.code=u.code;m.label=u.label;m.phone=u.phone;m.shares=u.shares;m.pay=m.pay||[];
   while(m.pay.length<u.shares)m.pay.push({mi:null,done:false});
@@ -341,11 +357,11 @@ $("closeb").onclick=closeMod;$("xb").onclick=closeMod;
 $("mod").addEventListener("click",function(e){if(e.target===$("mod"))closeMod()});
 $("sv2").onclick=function(){$("dlb").click();setTimeout(function(){window.open("https://wa.me/"+phone(curD.m.phone),"_blank")},700);
  var h=$("hint");h.style.display="block";h.textContent="Image save ho gai. Us ki chat khul rahi hai: 📎 → Gallery se abhi wali slip chunen aur bhej den."};
-render=function(){_r();renderOrder();renderCodes();renderPending();renderRem();storageCheck();renderDash();renderPay()};
+render=function(){_r();renderOrder();renderCodes();renderPending();renderRem();storageCheck();renderDash();renderPay();renderColl();renderQ();renderCS()};
 
 function saveFile(){
  S.fileSavedAt=Date.now();save();
- var data=JSON.stringify(S).replace(/</g,"\\u003c");
+ var data=JSON.stringify(ALL).replace(/</g,"\\u003c");
  var out=SRC.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+data+b});
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));
  a.download="committee-"+new Date().toISOString().slice(0,10)+".html";document.body.appendChild(a);a.click();a.remove();
@@ -362,21 +378,66 @@ function renderDash(){var i=dmIdx(),n=0,exp=0,got=0,pd=0,lp="",ld="",o="";
   '<div class="stats" style="margin-top:10px"><div><b>'+n+'</b><span>Kul committees</span></div><div><b>Rs '+fmt(exp)+'</b><span>Is mahine honi chahiye</span></div><div><b style="color:var(--ac)">Rs '+fmt(got)+'</b><span>Jama ho gai</span></div></div>'+
   '<div class="bar"><i style="width:'+pc+'%"></i></div><div>Baqi: <b>Rs '+fmt(Math.max(0,exp-got))+'</b> • '+pd+' ne jama kara di, <b>'+left+' ki jama karwani baqi</b></div>';
 }
-$("dash").addEventListener("change",function(e){if(e.target.id==="dm"){dmSel=+e.target.value;renderDash();renderPay()}});
-function renderPay(){var i=dmIdx(),g={},tp=0,td=0,np=0,nd=0,lp="",ld="";
+$("dash").addEventListener("change",function(e){if(e.target.id==="dm"){dmSel=+e.target.value;qMo=null;renderDash();renderPay();renderColl();renderQ()}});
+function renderPay(){var i=dmIdx(),fut=i>curIdx(),g={},tp=0,td=0,np=0,nd=0,lp="",ld="";
  slotsAt(i).forEach(function(z){var o=g[z.k]=g[z.k]||{pend:0,done:0,amt:0};if(z.p.done){o.done++;o.amt+=z.p.amt||payAmt()}else o.pend++});
  Object.keys(g).forEach(function(k){var o=g[k],m=S.members[k];
-  if(o.pend){np++;tp+=o.pend*payAmt();lp+='<div class="orow"><span>⏳ <b>'+esc(dn(m))+'</b><br><span class="lbl">'+o.pend+' committee • Rs '+fmt(o.pend*payAmt())+'</span></span><button data-gp="'+k+'" style="padding:6px 10px">Ada kar di</button></div>'}
+  if(o.pend){np++;tp+=o.pend*payAmt();lp+='<div class="orow"><span>⏳ <b>'+esc(dn(m))+'</b><br><span class="lbl">'+o.pend+' committee • Rs '+fmt(o.pend*payAmt())+'</span></span><button data-gp="'+k+'" style="padding:6px 10px"'+(fut?' disabled':'')+'>'+(fut?'🔒 Abhi nahi':'Ada kar di')+'</button></div>'}
   if(o.done){nd++;td+=o.amt;ld+='<div class="orow"><span>✅ <b>'+esc(dn(m))+'</b><br><span class="lbl">'+o.done+' committee • Rs '+fmt(o.amt)+'</span></span><button class="sec" data-gr="'+k+'" style="padding:6px 10px">🧾 Raseed</button></div>'}});
- $("dll").innerHTML='<div class="note">'+mName(i)+' ki committee</div><b>⏳ Hum ne ada karni hai ('+np+' log • Rs '+fmt(tp)+')</b>'+(lp||'<p class="note">Koi nahi ✅</p>')+
+ $("dll").innerHTML='<div class="note">'+mName(i)+' ki committee'+(fut?' — 🔒 mahina abhi aaya nahi, ada nahi ho sakti':'')+'</div><b>⏳ Hum ne ada karni hai ('+np+' log • Rs '+fmt(tp)+')</b>'+(lp||'<p class="note">Koi nahi ✅</p>')+
   '<div style="margin-top:10px"><b>✅ Ada kar di ('+nd+' log • Rs '+fmt(td)+')</b></div>'+(ld||'<p class="note">Abhi kisi ko ada nahi hui</p>')+
   (S.members.length&&!Object.keys(g).length?'<p class="note">Is mahine kisi ka number nahi. Table ya Tarteeb me number likhen.</p>':'')}
 function openPayoutGroup(k,i){var m=S.members[k],a=0,c=0,dt=null;
  (m.pay||[]).slice(0,m.shares||1).forEach(function(p){if(p&&p.mi===i&&p.done){c++;a+=p.amt||payAmt();if(p.date&&(!dt||p.date>dt))dt=p.date}});
  curD={m:m,payout:true,s:0,cnt:c,mi:i,amt:a,date:dt?new Date(dt):new Date()};showCanvas(drawPayout(curD))}
 $("dll").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var i=dmIdx();
- if(b.dataset.gp!==undefined){var m=S.members[b.dataset.gp];(m.pay||[]).slice(0,m.shares||1).forEach(function(p){if(p&&p.mi===i&&!p.done){p.done=true;p.amt=payAmt();p.date=new Date().toISOString()}});save();render();openPayoutGroup(+b.dataset.gp,i)}
+ if(b.dataset.gp!==undefined){if(i>curIdx()){alert("Ye mahina abhi aaya nahi, is liye ada nahi ho sakti.");return}var m=S.members[b.dataset.gp];(m.pay||[]).slice(0,m.shares||1).forEach(function(p){if(p&&p.mi===i&&!p.done){p.done=true;p.amt=payAmt();p.date=new Date().toISOString()}});save();render();openPayoutGroup(+b.dataset.gp,i)}
  else if(b.dataset.gr!==undefined)openPayoutGroup(+b.dataset.gr,i)});
+var qMode=1,qMo=null,qMe=null;
+function renderQ(){
+ var i=qMo===null?dmIdx():qMo,o="",h="",mem=[],first=null;
+ for(var k=0;k<S.months;k++)o+='<option value="'+k+'"'+(k===i?' selected':'')+'>'+mName(k)+'</option>';
+ S.members.forEach(function(m,k){var t,ok=false;
+  if(qMode===1){ok=!!(m.paid&&m.paid[i]);t=(ok?'✅ ':'⏳ ')+dn(m)+' • Rs '+fmt(dueOf(m));if(!ok&&first===null)first=k;mem.push({k:k,t:t})}
+  else{var pe=0,dn2=0;slotsAt(i).forEach(function(z){if(z.k===k){if(z.p.done)dn2++;else pe++}});
+   if(pe+dn2){t=(pe?'⏳ ':'✅ ')+dn(m)+' • '+(pe+dn2)+' committee';if(pe&&first===null)first=k;mem.push({k:k,t:t})}}});
+ if(qMe===null||!mem.some(function(x){return x.k===qMe}))qMe=first!==null?first:(mem.length?mem[0].k:null);
+ mem.forEach(function(x){h+='<option value="'+x.k+'"'+(x.k===qMe?' selected':'')+'>'+esc(x.t)+'</option>'});
+ $("qmo").innerHTML=o;$("qme").innerHTML=h||'<option value="">— koi nahi —</option>';
+ $("qm1").className=qMode===1?"":"sec";$("qm2").className=qMode===2?"":"sec";
+ var m=qMe!==null?S.members[qMe]:null,info="",btn="—",dis=!m;
+ if(m&&qMode===1){var ok=m.paid&&m.paid[i];info=ok?'Is mahine ki committee jama ho chuki hai.':'Jama honi hai: Rs '+fmt(dueOf(m))+' ('+(m.shares||1)+' hissay)';btn=ok?'🧾 Raseed dikhayen':'✅ Jama karen + raseed'}
+ if(m&&qMode===2){var pe=0,dn2=0,a=0;slotsAt(i).forEach(function(z){if(z.k===qMe){if(z.p.done){dn2++;a+=z.p.amt||payAmt()}else pe++}});
+  info=pe?'Ada karni hai: '+pe+' committee • Rs '+fmt(pe*payAmt()):'Ada ho chuki: '+dn2+' committee • Rs '+fmt(a);btn=pe?'✅ Ada kar di + raseed':'🧾 Raseed dikhayen';if(pe&&i>curIdx()){btn='🔒 Mahina abhi aaya nahi';dis=true}}
+ if(!m)info=qMode===1?'Pehle upar banda add karen.':'Is mahine kisi ka number nahi.';
+ $("qinfo").textContent=info;$("qgo").textContent=btn;$("qgo").disabled=dis}
+$("qm1").onclick=function(){qMode=1;qMe=null;renderQ()};
+$("qm2").onclick=function(){qMode=2;qMe=null;renderQ()};
+$("qmo").onchange=function(){qMo=+this.value;qMe=null;renderQ()};
+$("qme").onchange=function(){qMe=this.value===""?null:+this.value;renderQ()};
+$("qgo").onclick=function(){if(qMe===null)return;var i=+$("qmo").value,m=S.members[qMe],k=qMe;
+ if(qMode===1){m.paid=m.paid||{};m.amts=m.amts||{};if(!m.paid[i]){m.paid[i]=true;m.amts[i]=dueOf(m)}m.last=i;save();qMe=null;render();openSlip(m)}
+ else{if(i>curIdx())return;(m.pay||[]).slice(0,m.shares||1).forEach(function(p){if(p&&p.mi===i&&!p.done){p.done=true;p.amt=payAmt();p.date=new Date().toISOString()}});save();qMe=null;render();openPayoutGroup(k,i)}};
+function renderCS(){var h="";Object.keys(ALL.items).forEach(function(id){h+='<option value="'+id+'"'+(id===ALL.cur?' selected':'')+'>'+esc(ALL.items[id].title||"Committee")+'</option>'});$("csel").innerHTML=h}
+function switchTo(id){ALL.items[ALL.cur]=S;ALL.cur=id;S=ALL.items[id];dmSel=null;qMo=null;qMe=null;codeDirty=false;save();render()}
+$("csel").onchange=function(){switchTo(this.value)};
+$("cnew").onclick=function(){var n=prompt("Nayi committee ka naam:","");if(!n||!n.trim())return;
+ var a=parseInt(prompt("Ek hissay ka mahana (Rs):","2000"),10),m=parseInt(prompt("Kitne mahine ki committee hai?","6"),10);if(!(a>0&&m>0))return;
+ var id="c"+Date.now();ALL.items[id]={title:n.trim(),amount:a,months:Math.min(60,m),start:S.start,payout:0,members:[]};switchTo(id);showTab("log")};
+$("cdel").onclick=function(){var ids=Object.keys(ALL.items);if(ids.length<2){alert("Kam az kam ek committee rehni chahiye.");return}
+ if(!confirm("\""+S.title+"\" committee aur is ka sara data hamesha ke liye hata den?"))return;
+ delete ALL.items[ALL.cur];ALL.cur=Object.keys(ALL.items)[0];S=ALL.items[ALL.cur];dmSel=null;qMo=null;qMe=null;codeDirty=false;save();render()};
+function selHtml(n,v){var h="";for(var s=0;s<n;s++){h+=(n>1?'<div class="lbl" style="margin-top:4px">Committee '+(s+1)+'</div>':'')+'<select data-s="'+s+'" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px"><option value="">— mahina chunen —</option>';
+ for(var i=0;i<S.months;i++)h+='<option value="'+(i+1)+'"'+(v[s]===i+1?' selected':'')+'>'+mName(i)+'</option>';h+='</select>'}return h}
+function fillSel(tr,m){var v=[];(m.pay||[]).slice(0,m.shares||1).forEach(function(p,s){v[s]=p&&p.mi!=null?p.mi+1:null});tr.querySelector('[data-f="nums"]').innerHTML=selHtml(m.shares||1,v)}
+$("codel").addEventListener("input",function(e){var t=e.target;if(t.dataset.f!=="shares")return;var box=t.closest(".mrow").querySelector('[data-f="nums"]'),
+ v=[].map.call(box.querySelectorAll("select"),function(x){return x.value===""?null:+x.value});box.innerHTML=selHtml(Math.max(1,Math.min(20,parseInt(t.value,10)||1)),v)});
+function renderColl(){var i=dmIdx(),ld="",lp="",nd=0,np=0,td=0,tp=0;
+ S.members.forEach(function(m){var due=dueOf(m);
+  if(m.paid&&m.paid[i]){var a=m.amts&&m.amts[i]!=null?m.amts[i]:due;nd++;td+=a;ld+='<div class="orow"><span>✅ '+esc(dn(m))+'</span><b>Rs '+fmt(a)+'</b></div>'}
+  else{np++;tp+=due;lp+='<div class="orow"><span>⏳ '+esc(dn(m))+((m.shares||1)>1?' ('+m.shares+' hissay)':'')+'</span><b>Rs '+fmt(due)+'</b></div>'}});
+ $("dcl").innerHTML='<div class="note">'+mName(i)+' ki committee</div><b>✅ Jama kara di ('+nd+' log • Rs '+fmt(td)+')</b>'+(ld||'<p class="note">Abhi kisi ne jama nahi ki.</p>')+
+  '<div style="margin-top:12px"><b>⏳ Abhi jama nahi ki ('+np+' log • Rs '+fmt(tp)+')</b></div>'+(lp||'<p class="note">Sab ne jama kara di ✅</p>')}
 function showTab(t){var ss=document.querySelectorAll("section[data-tab]");for(var i=0;i<ss.length;i++)ss[i].hidden=ss[i].dataset.tab!==t;
  var bs=document.querySelectorAll("#nav button");for(var j=0;j<bs.length;j++)bs[j].className=bs[j].dataset.t===t?"on":"";window.scrollTo(0,0)}
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.t)});
